@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HLOS 0.5</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+      background-color: #008080;
+      color: #000000;
+      font-family: "MS Gothic", "Meiryo", "Hiragino Kaku Gothic ProN", sans-serif;
+      font-size: 14px;
+    }
+
+    .desktop {
+      height: 100vh;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .window {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background-color: #c0c0c0;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      padding: 2px;
+    }
+
+    .title-bar {
+      flex-shrink: 0;
+      background-color: #000080;
+      color: #ffffff;
+      padding: 3px 8px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .title-buttons {
+      display: flex;
+      gap: 2px;
+    }
+
+    .win-btn {
+      display: inline-block;
+      width: 16px;
+      height: 14px;
+      line-height: 12px;
+      text-align: center;
+      background-color: #c0c0c0;
+      color: #000000;
+      font-size: 11px;
+      font-weight: bold;
+      border-top: 1px solid #ffffff;
+      border-left: 1px solid #ffffff;
+      border-right: 1px solid #404040;
+      border-bottom: 1px solid #404040;
+    }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+    }
+
+    .sidebar {
+      width: 170px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .sidebar-label {
+      font-size: 12px;
+      color: #222222;
+      padding: 2px 2px 0 2px;
+    }
+
+    .nav-btn {
+      display: block;
+      text-decoration: none;
+      color: #000000;
+      background-color: #c0c0c0;
+      padding: 7px 10px;
+      font-size: 13px;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+    }
+
+    .nav-btn:hover {
+      background-color: #d4d4d4;
+    }
+
+    .nav-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 8px 9px 6px 11px;
+    }
+
+    .main-pane {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      background-color: #ffffff;
+      border-top: 2px solid #808080;
+      border-left: 2px solid #808080;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      padding: 14px 16px;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .main-pane:not(:has(.page:target)) #main {
+      display: block;
+    }
+
+    .page:target {
+      display: block;
+    }
+
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      border-bottom: 1px solid #c0c0c0;
+      padding-bottom: 4px;
+    }
+
+    h2 {
+      margin: 14px 0 6px 0;
+      font-size: 15px;
+    }
+
+    p {
+      margin: 0 0 10px 0;
+      line-height: 1.65;
+    }
+
+    ul {
+      margin: 4px 0 12px 0;
+      padding-left: 20px;
+      line-height: 1.65;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border: 1px solid #808080;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    th {
+      background-color: #dfdfdf;
+      width: 32%;
+    }
+
+    .action-btn {
+      display: inline-block;
+      text-decoration: none;
+      color: #000000;
+      background-color: #c0c0c0;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: bold;
+      border-top: 2px solid #ffffff;
+      border-left: 2px solid #ffffff;
+      border-right: 2px solid #404040;
+      border-bottom: 2px solid #404040;
+      margin-right: 8px;
+      margin-top: 4px;
+    }
+
+    .action-btn:active {
+      border-top: 2px solid #404040;
+      border-left: 2px solid #404040;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+    }
+
+    .status-bar {
+      flex-shrink: 0;
+      display: flex;
+      gap: 6px;
+      padding: 2px 6px 4px 6px;
+      font-size: 12px;
+    }
+
+    .status-field {
+      flex: 1;
+      background-color: #c0c0c0;
+      padding: 2px 6px;
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #ffffff;
+      border-bottom: 1px solid #ffffff;
+    }
+
+    .status-field-fixed {
+      width: 140px;
+      text-align: center;
+      background-color: #c0c0c0;
+      padding: 2px 6px;
+      border-top: 1px solid #808080;
+      border-left: 1px solid #808080;
+      border-right: 1px solid #ffffff;
+      border-bottom: 1px solid #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="desktop">
+    <div class="window">
+      <div class="title-bar">
+        <span>HLOS 0.5</span>
+        <div class="title-buttons">
+          <span class="win-btn">_</span>
+          <span class="win-btn">□</span>
+          <span class="win-btn">×</span>
+        </div>
+      </div>
+
+      <div class="workspace">
+        <div class="sidebar">
+          <div class="sidebar-label">メニュー</div>
+          <a href="#main" class="nav-btn">メイン</a>
+          <a href="#features" class="nav-btn">特徴</a>
+          <a href="#specs" class="nav-btn">仕様</a>
+          <a href="#download" class="nav-btn">ダウンロード</a>
+        </div>
+
+        <div class="main-pane">
+          <div id="main" class="page">
+            <h1>メイン</h1>
+            <p>HLOS 0.5 のページです。左のメニューから各項目を開けます。</p>
+            <h2>概要</h2>
+            <ul>
+              <li>C言語とUEFIで作っているx86_64向けOS</li>
+              <li>現在のバージョンは 0.5</li>
+            </ul>
+          </div>
+
+          <div id="features" class="page">
+            <h1>特徴</h1>
+            <p>
+              HLOSを起動すると、デスクトップ画面が表示されます。
+            </p>
+            <p>
+              現在はウィンドウの表示やマウス操作ができ、コマンドシェルや簡易エディタなどのアプリを起動できます。
+            </p>
+            <p>
+              アプリの拡張子は <code>.hlx</code> で、PE32+形式の実行ファイルを読み込めるようになっています。
+            </p>
+            <p>
+              設定は <code>config.ini</code> で行います。
+            </p>
+          </div>
+
+          <div id="specs" class="page">
+            <h1>仕様</h1>
+            <table>
+              <tr>
+                <th>バージョン</th>
+                <td>0.5</td>
+              </tr>
+              <tr>
+                <th>アーキテクチャ</th>
+                <td>x86_64 (UEFI)</td>
+              </tr>
+              <tr>
+                <th>言語</th>
+                <td>C</td>
+              </tr>
+              <tr>
+                <th>アプリ拡張子</th>
+                <td>.hlx (PE32+)</td>
+              </tr>
+              <tr>
+                <th>設定ファイル</th>
+                <td>config.ini</td>
+              </tr>
+            </table>
+          </div>
+
+          <div id="download" class="page">
+            <h1>ダウンロード</h1>
+            <p>インストーラのイメージファイルはこちらからダウンロードできます。<br>(ちゃんとインストールできるかは分からないが)</p>
+            <a href="hlos0.5_inst.img" download="hlos0.5_inst.img" class="action-btn">hlos0.5_inst.img</a>
+
+            <h2>ソースコード</h2>
+            <p>ソースコードはこちらからダウンロードできます。</p>
+            <a href="hlos0.5_src.zip" download="hlos0.5_src.zip" class="action-btn">hlos0.5_src.zip</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-field">Ready</div>
+        <div class="status-field-fixed">HLOS 0.5</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
